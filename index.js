@@ -49,21 +49,35 @@ module.exports = function(app) {
       let fiveMinutes = windSpeed.filter(item => (now - item.date) <= 5*60*1000);
       let fiveMinuteArray = Array.from(Object.values(fiveMinutes), item => item.speed);
       let oneHourArray = Array.from(Object.values(windSpeed), item => item.speed);
-      let oneMinuteGust = Math.max(...oneMinuteArray);
-      let fiveMinuteGust = Math.max(...fiveMinuteArray);
-      let oneHourGust = Math.max(...oneHourArray);
-      app.debug(`Publishing gust ${fiveMinuteGust} and ${oneHourGust}`);
- 
-      var values = [{
+      // Only publish a gust for a window that actually has samples.
+      // Math.max() of an empty array returns -Infinity, which is not valid
+      // JSON and is rejected by downstream consumers (e.g. InfluxDB), so we
+      // skip empty windows entirely rather than publishing a bogus value.
+      var values = [];
+      if (oneMinuteArray.length > 0) {
+        values.push({
           path: 'environment.wind.oneMinute.gustTrue',
-          value: oneMinuteGust
-        }, {
+          value: Math.max(...oneMinuteArray)
+        });
+      }
+      if (fiveMinuteArray.length > 0) {
+        values.push({
           path: 'environment.wind.fiveMinutes.gustTrue',
-          value: fiveMinuteGust
-        }, {
+          value: Math.max(...fiveMinuteArray)
+        });
+      }
+      if (oneHourArray.length > 0) {
+        values.push({
           path: 'environment.wind.oneHour.gustTrue',
-          value: oneHourGust
-      }];
+          value: Math.max(...oneHourArray)
+        });
+      }
+
+      if (values.length === 0) {
+        return;
+      }
+
+      app.debug(`Publishing gusts: ${JSON.stringify(values)}`);
       app.handleMessage('gusts', {
         updates: [{
           values: values
