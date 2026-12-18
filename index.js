@@ -54,6 +54,8 @@ module.exports = function(app) {
         if (arr.length > 0) {
           values.push({ path: 'environment.wind.oneMinute.gustTrue', value: Math.max(...arr) });
         }
+      } else {
+        values.push({ path: 'environment.wind.oneMinute.gustTrue', value: null});
       }
 
       // 5 Minutes
@@ -63,6 +65,8 @@ module.exports = function(app) {
         if (arr.length > 0) {
           values.push({ path: 'environment.wind.fiveMinutes.gustTrue', value: Math.max(...arr) });
         }
+      } else {
+        values.push({ path: 'environment.wind.fiveMinutes.gustTrue', value: null});
       }
 
       // 1 Hour
@@ -72,7 +76,10 @@ module.exports = function(app) {
         if (arr.length > 0) {
           values.push({ path: 'environment.wind.oneHour.gustTrue', value: Math.max(...arr) });
         }
+      } else {
+        values.push({ path: 'environment.wind.oneHour.gustTrue', value: null});
       }
+
 
       // 24 Hours
       if (options.enable24h) {
@@ -80,7 +87,9 @@ module.exports = function(app) {
         if (arr.length > 0) {
           values.push({ path: 'environment.wind.twentyFourHour.gustTrue', value: Math.max(...arr) });
         }
-      }
+      } else {
+        values.push({ path: 'environment.wind.twentyFourHour.gustTrue', value: null});
+      }  
 
       if (values.length === 0) return;
 
